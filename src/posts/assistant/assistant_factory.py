@@ -11,11 +11,12 @@ from pydantic import BaseModel
 class ChatModelConfig(BaseModel):
   provider: Literal["openai", "anthropic", "openrouter"]
   name: str
+  temperature: float = 0
 
 
 class AgentConfig(BaseModel):
-  model_config: ChatModelConfig
-  tools: list[BaseTool]
+  model_configuration: ChatModelConfig
+  tools: list[BaseTool] = []
 
 
 class AssistantFactory:
@@ -26,13 +27,13 @@ class AssistantFactory:
       case "openrouter":
         model = ChatOpenRouter(
           model=model_config.name,
-          temperature=0,
+          temperature=model_config.temperature,
         )
 
     return model
 
   @classmethod
   def create_agent(cls, config: AgentConfig) -> CompiledStateGraph:
-    chat_model = cls._build_chat_model(config.model_config)
+    chat_model = cls._build_chat_model(config.model_configuration)
 
     return create_agent(model=chat_model, tools=config.tools)
