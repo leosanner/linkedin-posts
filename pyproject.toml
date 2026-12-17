@@ -10,9 +10,11 @@ dependencies = [
     "fastapi>=0.168.1",
     "langchain>=1.7.0",
     "langchain-openrouter>=0.3.0",
+    "langchain-tavily>=0.2.18",
     "langsmith>=0.16.12",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",
+    "tavily-python>=0.8.5",
     "uvicorn>=0.57.0",
 ]
 
