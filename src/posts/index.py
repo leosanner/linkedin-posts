@@ -3,6 +3,8 @@ from pydantic import BaseModel, Field
 from src.posts.assistant.agent import agent
 from typing import Any
 from langchain.messages import HumanMessage
+import asyncio
+from fastapi.responses import StreamingResponse
 
 
 class PostRequest(BaseModel):
@@ -18,7 +20,7 @@ class PostResponse(BaseModel):
 router = APIRouter(prefix="/post", tags=["post"])
 
 @router.post("/start")
-def start_post_creation(post_req: PostRequest):
+async def start_post_creation(post_req: PostRequest):
 
   message = {
     "messages" : [
@@ -26,9 +28,16 @@ def start_post_creation(post_req: PostRequest):
     ]
   }
 
-  response = agent.invoke(message)
+  async def generate():
 
-  return PostResponse(
-    model_response=response
+    async for chunk, metadata in agent.astream(message, stream_mode="messages"):
+      for block in chunk.content_blocks:
+        if block["type"] == "text":
+          yield block["text"]
+
+
+  return StreamingResponse(
+    generate(),
+    media_type="text/plain"
   )
 
