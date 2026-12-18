@@ -3,7 +3,7 @@ from src.posts.assistant.assistant_factory import AgentConfig, AssistantFactory,
 from langchain.tools import BaseTool
 from langgraph.graph.state import CompiledStateGraph
 from src.posts.assistant.settings import ModelEnvConfig, model_settings
-from src.posts.assistant.tools import web_search_tools
+from src.posts.assistant.tools.web_search import web_search_tools
 
 
 def create_agent_from_config(
